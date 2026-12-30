@@ -1,0 +1,6 @@
+<resources>
+    <style name="Theme.LiveFocusBridge" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="colorPrimary">#1677FF</item>
+        <item name="colorSecondary">#FF7A00</item>
+    </style>
+</resources>

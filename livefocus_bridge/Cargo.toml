@@ -1,0 +1,22 @@
+[package]
+name = "livefocus_bridge"
+version = "0.1.1"
+edition = "2021"
+
+[lib]
+crate-type = ["staticlib"]
+
+[features]
+default = []
+# Turned on by `canopus build` for the device build. A target-bound module that
+# calls firmware bindings adds the optional dependency
+# `canopus-target-generated = { path = "/home/antigravity/Canopus/sdk/rust/canopus-target-generated", optional = true, default-features = false }`
+# and lists "dep:canopus-target-generated" here; `canopus build` selects its exact target.
+device = []
+
+[dependencies]
+canopus-abi = { git = "https://github.com/AstralSightStudios/Canopus.git", rev = "cc4eb43b01703b385cd4be1e2dfe7f34fb1d57f2" }
+canopus-runtime = { git = "https://github.com/AstralSightStudios/Canopus.git", rev = "cc4eb43b01703b385cd4be1e2dfe7f34fb1d57f2" }
+
+# A standalone crate, also when it lives inside a Canopus checkout.
+[workspace]

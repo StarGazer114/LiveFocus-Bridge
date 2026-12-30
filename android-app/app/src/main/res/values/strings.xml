@@ -1,0 +1,6 @@
+<resources>
+    <string name="app_name">LiveFocus Bridge</string>
+    <string name="listener_service_name">实况通知桥接服务</string>
+    <string name="channel_bridge_name">手环焦点透传通道</string>
+    <string name="channel_bridge_desc">向小米运动健康转发实况通知，已设为静音避免打扰手机</string>
+</resources>

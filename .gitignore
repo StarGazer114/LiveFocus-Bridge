@@ -1,0 +1,29 @@
+# Build outputs & local artifacts
+dist/
+store-assets/*.raw.png
+*.canopus
+*.apk
+*.aab
+*.jks
+*.keystore
+*.p12
+*.tar.gz
+KEYSTORE_CREDENTIALS*.txt
+
+# Rust / Canopus
+livefocus_bridge/target/
+livefocus_bridge/build/
+livefocus_bridge/dist/
+
+# Android / Gradle
+android-app/.gradle/
+android-app/.kotlin/
+android-app/.idea/
+android-app/local.properties
+android-app/build/
+android-app/app/build/
+android-app/*.iml
+
+# OS / Editor
+.DS_Store
+Thumbs.db
