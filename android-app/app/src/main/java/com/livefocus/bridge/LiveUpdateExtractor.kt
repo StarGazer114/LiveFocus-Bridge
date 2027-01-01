@@ -38,6 +38,41 @@ object LiveUpdateExtractor {
         "uber",
         "maps",
         "amap",
+        "gaode",
+        "hellobike",
+        "huaxiaozhu",
+        "xiangdao",
+        "ruqi",
+        "lyft",
+        "grab",
+        "bolt",
+        "waze",
+    )
+
+    private val DELIVERY_HINTS = listOf(
+        "meituan",
+        "sankuai",
+        "waimai",
+        "ele",
+        "dianping",
+        "jddj",
+        "dada",
+        "shansong",
+        "sf.activity",
+        "cainiao",
+        "kfc",
+        "mcdonalds",
+        "starbucks",
+        "luckin",
+        "heytea",
+        "chabaidao",
+        "mixue",
+        "dominos",
+        "deliveroo",
+        "ubereats",
+        "doordash",
+        "foodpanda",
+        "grubhub",
     )
 
     private val BLUE_BAR_HINTS = listOf(
@@ -57,6 +92,7 @@ object LiveUpdateExtractor {
         context: Context,
         sbn: StatusBarNotification,
         allowProgressFallback: Boolean,
+        cleanGeneralCard: Boolean = true,
     ): Lf1Protocol.LiveFocusPayload? {
         val pkg = sbn.packageName ?: return null
         if (pkg in IGNORED_PACKAGES) return null
@@ -105,7 +141,7 @@ object LiveUpdateExtractor {
             else -> appName
         }
 
-        val focusDesc = when {
+        var focusDesc = when {
             shortCritical.isNotEmpty() && notifText.isNotEmpty() && notifText != focusContent -> notifText
             subText.isNotEmpty() && subText != focusTitle && subText != focusContent -> subText
             bigText.isNotEmpty() && bigText != focusTitle && bigText != focusContent -> bigText
@@ -116,11 +152,33 @@ object LiveUpdateExtractor {
         if (focusTitle.isBlank() && focusContent.isBlank()) return null
 
         val pkgLower = pkg.lowercase()
-        val style = if (RIDE_NAV_HINTS.any { pkgLower.contains(it) }) {
+        val isRideOrNav = RIDE_NAV_HINTS.any { pkgLower.contains(it) }
+        val isDelivery = DELIVERY_HINTS.any { pkgLower.contains(it) }
+        val style = if (isRideOrNav) {
             Lf1Protocol.STYLE_RIDE_NAV
         } else {
+            // Keep style=4 so watchface top focus capsule remains active on Band 10 Pro.
             Lf1Protocol.STYLE_DELIVERY_GENERAL
         }
+
+        // Band Focus V1 progress bar always renders a 3D car (style=3) or delivery rider (style=4).
+        // For general apps, omit progress (prog=-1 -> has_progress=0) to get a clean text-only
+        // Focus card + watchface capsule without an unrelated rider/car icon.
+        val bandProgress = if (cleanGeneralCard && !isRideOrNav && !isDelivery) {
+            if (progressPair != null) {
+                val pctToken = "$progressPair%"
+                val alreadyShown = focusTitle.contains(pctToken) ||
+                    focusContent.contains(pctToken) ||
+                    focusDesc.contains(pctToken)
+                if (!alreadyShown) {
+                    focusDesc = if (focusDesc.isEmpty()) "进度 $pctToken" else "$focusDesc · $pctToken"
+                }
+            }
+            null
+        } else {
+            progressPair
+        }
+
         val colorRgb = if (style == Lf1Protocol.STYLE_RIDE_NAV || BLUE_BAR_HINTS.any { pkgLower.contains(it) }) {
             Lf1Protocol.COLOR_BLUE
         } else {
@@ -135,7 +193,7 @@ object LiveUpdateExtractor {
             content = focusContent,
             desc = focusDesc,
             style = style,
-            progress = progressPair,
+            progress = bandProgress,
             colorRgb = colorRgb,
             sourceTag = sourceTag,
         )

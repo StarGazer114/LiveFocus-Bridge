@@ -127,6 +127,13 @@
                     android:text="兼容模式（同时转发带进度条的常驻通知）" />
 
                 <com.google.android.material.materialswitch.MaterialSwitch
+                    android:id="@+id/switchCleanGeneralCard"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:text="仅打车/外卖显示图标进度条（其他应用纯文字+表盘胶囊）" />
+
+                <com.google.android.material.materialswitch.MaterialSwitch
                     android:id="@+id/switchAutoCancel"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -179,6 +186,14 @@
                         android:layout_weight="1"
                         android:text="打车/导航样式" />
                 </LinearLayout>
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnTestPlainText"
+                    style="@style/Widget.Material3.Button.TonalButton"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:text="纯文字焦点测试（无小车/骑手 + 表盘胶囊）" />
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnTestDismiss"

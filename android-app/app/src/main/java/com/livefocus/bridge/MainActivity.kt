@@ -55,10 +55,12 @@ class MainActivity : AppCompatActivity() {
 
         val switchEnable = findViewById<MaterialSwitch>(R.id.switchEnable)
         val switchFallback = findViewById<MaterialSwitch>(R.id.switchProgressFallback)
+        val switchCleanGeneral = findViewById<MaterialSwitch>(R.id.switchCleanGeneralCard)
         val switchAutoCancel = findViewById<MaterialSwitch>(R.id.switchAutoCancel)
 
         switchEnable.isChecked = BridgePrefs.isEnabled(this)
         switchFallback.isChecked = BridgePrefs.isProgressFallbackEnabled(this)
+        switchCleanGeneral.isChecked = BridgePrefs.isCleanGeneralCardEnabled(this)
         switchAutoCancel.isChecked = BridgePrefs.getAutoCancelMs(this) > 0L
 
         switchEnable.setOnCheckedChangeListener { _, checked ->
@@ -66,6 +68,9 @@ class MainActivity : AppCompatActivity() {
         }
         switchFallback.setOnCheckedChangeListener { _, checked ->
             BridgePrefs.setProgressFallbackEnabled(this, checked)
+        }
+        switchCleanGeneral.setOnCheckedChangeListener { _, checked ->
+            BridgePrefs.setCleanGeneralCardEnabled(this, checked)
         }
         switchAutoCancel.setOnCheckedChangeListener { _, checked ->
             BridgePrefs.setAutoCancelMs(this, if (checked) 2500L else 0L)
@@ -116,6 +121,27 @@ class MainActivity : AppCompatActivity() {
                     progress = testProgress,
                     colorRgb = Lf1Protocol.COLOR_BLUE,
                     sourceTag = "Test-S3",
+                ),
+                force = true,
+            )
+        }
+
+        findViewById<MaterialButton>(R.id.btnTestPlainText).setOnClickListener {
+            lastTestKey = TEST_PLAIN_KEY
+            lastTestPkg = TEST_PLAIN_PKG
+            BridgeDispatcher.dispatchUpdate(
+                this,
+                Lf1Protocol.LiveFocusPayload(
+                    key = TEST_PLAIN_KEY,
+                    srcPkg = TEST_PLAIN_PKG,
+                    appName = "纯文字实况",
+                    title = "10B 检票口",
+                    content = "G102 次 · 04车 08F 座",
+                    desc = "14:25 发车 · 距停止检票 12 分钟",
+                    style = Lf1Protocol.STYLE_DELIVERY_GENERAL,
+                    progress = null,
+                    colorRgb = Lf1Protocol.COLOR_BLUE,
+                    sourceTag = "Test-Plain",
                 ),
                 force = true,
             )
@@ -186,5 +212,7 @@ class MainActivity : AppCompatActivity() {
         private const val TEST_DELIVERY_PKG = "com.sankuai.meituan"
         private const val TEST_RIDE_KEY = "livefocus.test.ride"
         private const val TEST_RIDE_PKG = "com.sdu.didi.psnger"
+        private const val TEST_PLAIN_KEY = "livefocus.test.plain"
+        private const val TEST_PLAIN_PKG = "com.MobileTicket"
     }
 }

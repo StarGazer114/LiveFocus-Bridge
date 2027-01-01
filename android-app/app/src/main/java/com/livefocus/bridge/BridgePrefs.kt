@@ -6,6 +6,7 @@ object BridgePrefs {
     private const val PREF_NAME = "livefocus_bridge_prefs"
     private const val KEY_ENABLED = "enabled"
     private const val KEY_PROGRESS_FALLBACK = "progress_fallback"
+    private const val KEY_CLEAN_GENERAL_CARD = "clean_general_card"
     private const val KEY_AUTO_CANCEL_MS = "auto_cancel_ms"
 
     private fun prefs(context: Context) =
@@ -24,6 +25,17 @@ object BridgePrefs {
 
     fun setProgressFallbackEnabled(context: Context, enabled: Boolean) {
         prefs(context).edit().putBoolean(KEY_PROGRESS_FALLBACK, enabled).apply()
+    }
+
+    /**
+     * Only attach Focus V1 progress bar (car/rider track) for ride/nav & delivery apps.
+     * General apps keep the watchface top focus capsule while rendering a clean text-only Focus card.
+     */
+    fun isCleanGeneralCardEnabled(context: Context): Boolean =
+        prefs(context).getBoolean(KEY_CLEAN_GENERAL_CARD, true)
+
+    fun setCleanGeneralCardEnabled(context: Context, enabled: Boolean) {
+        prefs(context).edit().putBoolean(KEY_CLEAN_GENERAL_CARD, enabled).apply()
     }
 
     /** Delay before auto-cancelling the transient phone-side bridge notification (0 = keep). */
